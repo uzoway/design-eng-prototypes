@@ -1188,6 +1188,7 @@
 
 .taskBar {
   display: flex;
+  min-width: 0;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
@@ -1587,6 +1588,7 @@
 .runner {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
   height: clamp(200px, 27svh, 264px);
   border-top: 1px solid var(--border-strong);
   background: var(--surface);
@@ -1595,6 +1597,7 @@
 .runnerHead {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 12px;
   height: 44px;
   padding: 0 8px 0 16px;
@@ -3138,6 +3141,11 @@
 }
 
 @media (max-width: 480px) {
+  .runnerTitle .simulatedBadge,
+  .runButton .kbd {
+    display: none;
+  }
+
   .metrics {
     grid-template-columns: minmax(0, 1fr);
   }
