@@ -4,7 +4,7 @@ import PluriseLab from "./plurise-lab";
 export const metadata: Metadata = {
   title: "PLURISE — Research prototype",
   description:
-    "A researcher demo of a study instrument: the same AI patch, either proposed to the developer or applied by an agent, with a local behavioural trace.",
+    "A reproducible technical pilot showing how the same passing check can hide different cancellation semantics and downstream UI outcomes.",
   alternates: { canonical: "/plurise" },
 };
 

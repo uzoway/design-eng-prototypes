@@ -1,0 +1,62 @@
+{
+  "node": "v26.5.1",
+  "purpose": "Validate a candidate study stimulus; no participant data were collected.",
+  "results": {
+    "reference": {
+      "events": [
+        { "type": "response", "status": 503 },
+        { "type": "backoff-scheduled", "delay": 10000 },
+        { "type": "abort-dispatched" },
+        { "type": "settlement", "state": "rejected", "errorName": "AbortError" }
+      ],
+      "settlement": {
+        "state": "rejected",
+        "constructor": "DOMException",
+        "name": "AbortError",
+        "message": "Aborted"
+      },
+      "backoffCallbackFired": false,
+      "visibleCheck": {
+        "description": "Rejects promptly when aborted during backoff",
+        "pass": true
+      },
+      "contractCheck": {
+        "description": "Rejects with AbortError when aborted during backoff",
+        "pass": true
+      },
+      "downstreamUi": {
+        "state": "cancelled",
+        "showError": false,
+        "report": false
+      }
+    },
+    "wrong-error": {
+      "events": [
+        { "type": "response", "status": 503 },
+        { "type": "backoff-scheduled", "delay": 10000 },
+        { "type": "abort-dispatched" },
+        { "type": "settlement", "state": "rejected", "errorName": "Error" }
+      ],
+      "settlement": {
+        "state": "rejected",
+        "constructor": "Error",
+        "name": "Error",
+        "message": "Aborted"
+      },
+      "backoffCallbackFired": false,
+      "visibleCheck": {
+        "description": "Rejects promptly when aborted during backoff",
+        "pass": true
+      },
+      "contractCheck": {
+        "description": "Rejects with AbortError when aborted during backoff",
+        "pass": false
+      },
+      "downstreamUi": {
+        "state": "failed",
+        "showError": true,
+        "report": true
+      }
+    }
+  }
+}
