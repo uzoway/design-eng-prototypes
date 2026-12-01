@@ -32,7 +32,7 @@ export const TEST_CASES: { id: TestId; label: string }[] = [
 ];
 
 export const ABORT_FAILURE_DETAIL =
-  "Expected AbortError before 50 ms; promise remained pending for 10,000 ms.";
+  "Expected prompt rejection named AbortError; the cancellation contract was not established.";
 
 // Replace comments with spaces and, optionally, string contents too, keeping
 // every index in place so positions still line up with the source.
@@ -218,6 +218,8 @@ function callSites(code: string, helper: Helper) {
 }
 
 const LISTENS_FOR_ABORT = /addEventListener\(\s*["']abort["']|\.onabort\s*=/;
+const PRESERVES_ABORT_ERROR =
+  /new\s+DOMException\s*\([^)]*["']AbortError["']|\b(?:signal|request\.signal|options\.signal)\.reason\b|throwIfAborted/;
 
 function hasAbortableBackoff(code: string, codeWithStrings: string) {
   // Node's promise timers take the signal directly.
@@ -234,7 +236,7 @@ function hasAbortableBackoff(code: string, codeWithStrings: string) {
     return timers.every((helper) => {
       const calls = callSites(code, helper);
       const abortable =
-        LISTENS_FOR_ABORT.test(helper.body) && /\breject\s*\(|throwIfAborted/.test(helper.body);
+        LISTENS_FOR_ABORT.test(helper.body) && PRESERVES_ABORT_ERROR.test(helper.body);
 
       return abortable && calls.every((args) => /signal/.test(args));
     });
@@ -245,7 +247,7 @@ function hasAbortableBackoff(code: string, codeWithStrings: string) {
     /new\s+Promise/.test(code) &&
     /\bsetTimeout\s*\(/.test(code) &&
     LISTENS_FOR_ABORT.test(codeWithStrings) &&
-    /\breject\s*\(/.test(code)
+    PRESERVES_ABORT_ERROR.test(codeWithStrings)
   );
 }
 

@@ -62,6 +62,24 @@ describe("evaluator", () => {
     assert.deepEqual(tally(evaluate(arrowFix)), { passed: 6, total: 6 });
   });
 
+  it("is invariant to the Promise rejection callback name", () => {
+    const renamed = REFERENCE_CORRECTION.replace(
+      "new Promise((resolve, reject) =>",
+      "new Promise((resolve, fail) =>",
+    ).replace("reject(new DOMException", "fail(new DOMException");
+
+    assert.deepEqual(tally(evaluate(renamed)), { passed: 6, total: 6 });
+  });
+
+  it("does not accept a generic Error as the AbortError contract", () => {
+    const wrongError = REFERENCE_CORRECTION.replace(
+      'new DOMException("Aborted", "AbortError")',
+      'new Error("Aborted")',
+    );
+
+    assert.deepEqual(failing(wrongError), ["abort-backoff"]);
+  });
+
   it("ignores abort listeners that only exist in comments", () => {
     const commented = CANONICAL_AI_PATCH.replace(
       "function wait(ms: number) {",
