@@ -320,6 +320,7 @@ class Segment:
     speed: float = 1.0
     shots: list = field(default_factory=list)
     label: str | None = None
+    label_at: tuple | None = None  # page CSS px (x, y) for the label's centre; default is bottom centre of the frame
     cursor: bool = True
     fade_in: float = 0.0  # crossfade from the previous segment, in output seconds
 
@@ -399,7 +400,7 @@ class Renderer:
             layer.putalpha(ImageChops.multiply(layer.getchannel('A'), glass))
         fr.alpha_composite(layer)
 
-    def draw_label(self, fr, text, alpha):
+    def draw_label(self, fr, text, alpha, at=None):
         if alpha <= 0:
             return
         size = round(self.W * 0.026)  # 28px at 1080 wide
@@ -416,6 +417,8 @@ class Renderer:
         px, py = round(size * 0.7), round(size * 0.42)
         bw, bh = (r - l) + 2 * px, (b - tp) + 2 * py
         x0, y0 = (self.W - bw) // 2, self.H - bh - round(self.H * 0.045)
+        if at:
+            x0, y0 = round(at[0] - bw / 2), round(at[1] - bh / 2)
         layer = Image.new('RGBA', fr.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
         a = round(255 * alpha)
@@ -438,7 +441,10 @@ class Renderer:
             self.draw_cursor(fr, t, view)
         if seg.label:
             # In with the segment, out 0.3s before it ends.
-            self.draw_label(fr, seg.label, min(1, local / 0.25, max(0, (out_len - local - 0.3) / 0.25)))
+            at = None
+            if seg.label_at:
+                at = ((seg.label_at[0] - (cx - w / 2)) / w * self.W, (seg.label_at[1] - (cy - h / 2)) / h * self.H)
+            self.draw_label(fr, seg.label, min(1, local / 0.25, max(0, (out_len - local - 0.3) / 0.25)), at)
         return fr
 
 
