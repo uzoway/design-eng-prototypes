@@ -128,7 +128,8 @@ export async function session({
         const kind = c === 'pointer' ? 'hand' : c === 'text' ? 'ibeam' : 'arrow';
         let caret = null;
         const a = document.activeElement;
-        if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.selectionStart === a.selectionEnd && !a.readOnly) {
+        // Only text fields: a checkbox or radio has selectionStart null, which equals selectionEnd and drew a caret beside it.
+        if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && typeof a.selectionStart === 'number' && a.selectionStart === a.selectionEnd && !a.readOnly) {
           const st = getComputedStyle(a), r = a.getBoundingClientRect();
           canvas.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
           const w = canvas.measureText(a.value.slice(0, a.selectionStart)).width;
