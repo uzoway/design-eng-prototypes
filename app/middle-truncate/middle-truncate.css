@@ -268,6 +268,33 @@
   font-size: 14px;
 }
 
+.mtp-code h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mtp-code .mtp-code-intro {
+  margin: 0 0 8px;
+}
+
+.mtp-add-on {
+  margin-top: 24px;
+}
+
+.mtp-add-on .mtp-code-head {
+  align-items: center;
+}
+
+.mtp-add-on p {
+  margin: 6px 0 10px;
+}
+
+.mtp-size {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .mtp-copy {
   padding: 4px 10px;
   border: 1px solid var(--mtp-line);

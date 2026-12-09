@@ -2,7 +2,8 @@
  * The names the sweep tests, as a file list. The accented names are written with escapes
  * because they are decomposed on purpose (e + combining acute), the hard case.
  */
-export type FileRow = { name: string; date: string; kind: string; note?: string };
+/* addOn: the add-on this row needs, named in its note. listClass: a class the wide-end add-on targets. */
+export type FileRow = { name: string; date: string; kind: string; note?: string; addOn?: string; listClass?: string };
 
 export const TWEET_ROWS: FileRow[] = [
   { name: "Q4-board-deck-final-v3.pdf", date: "Nov 3", kind: "pdf" },
@@ -23,8 +24,8 @@ export const EDGE_ROWS: FileRow[] = [
     note: "Emoji made of several code points",
   },
   { name: "Résumé-café-menu-finál-v3.pdf", date: "Oct 28", kind: "pdf", note: "Decomposed accents" },
-  { name: "第四季度董事会演示文稿最终版本第三版.pdf", date: "Oct 24", kind: "pdf", note: "CJK" },
-  { name: "تقرير-الربع-الرابع-النسخة-النهائية.pdf", date: "Oct 22", kind: "pdf", note: "Arabic: mirrored" },
-  { name: "דוח-רבעוני-סופי-גרסה-שלישית.pdf", date: "Oct 20", kind: "pdf", note: "Hebrew: mirrored" },
+  { name: "第四季度董事会演示文稿最终版本第三版.pdf", date: "Oct 24", kind: "pdf", note: "CJK: try the wider-end add-on", addOn: "wide-end", listClass: "cjk-list" },
+  { name: "تقرير-الربع-الرابع-النسخة-النهائية.pdf", date: "Oct 22", kind: "pdf", note: "Arabic: try the right-to-left add-on", addOn: "rtl" },
+  { name: "דוח-רבעוני-סופי-גרסה-שלישית.pdf", date: "Oct 20", kind: "pdf", note: "Hebrew: try the right-to-left add-on", addOn: "rtl" },
   { name: "Q4-board-deck-final-version-three", date: "Oct 17", kind: "doc", note: "No extension" },
 ];

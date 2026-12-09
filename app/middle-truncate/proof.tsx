@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { EDGE_ROWS, TWEET_ROWS, type FileRow } from "./names";
 import { referenceTruncate } from "./reference";
-import { TECHNIQUE_CSS, TECHNIQUE_MARKUP } from "./technique";
+import { ADD_ONS, LEAN_CSS, TECHNIQUE_MARKUP, WES_CSS, minifiedLength } from "./technique";
 
 type Compare = "none" | "reference" | "wes";
 
@@ -80,7 +80,7 @@ function FileList({ rows, compare, label }: { rows: FileRow[]; compare: Compare;
   return (
     <ul className="mtp-list" aria-label={label}>
       {rows.map((row) => (
-        <li key={row.name} className="mtp-row">
+        <li key={row.name} className={row.listClass ? `mtp-row ${row.listClass}` : "mtp-row"}>
           <FileIcon kind={row.kind} />
           <div className="mtp-names">
             <MiddleTruncate name={row.name} />
@@ -95,7 +95,7 @@ function FileList({ rows, compare, label }: { rows: FileRow[]; compare: Compare;
   );
 }
 
-function CopyButton({ text, label }: { text: string; label: string }) {
+function CopyButton({ text, label, name }: { text: string; label: string; name?: string }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -106,6 +106,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
     <button
       type="button"
       className="mtp-copy"
+      aria-label={name}
       onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true))}
     >
       <span aria-live="polite">{copied ? "Copied" : label}</span>
@@ -119,6 +120,9 @@ export function MiddleTruncateProof() {
   const [rtlPage, setRtlPage] = useState(false);
   const [largeText, setLargeText] = useState(false);
   const [dark, setDark] = useState(false);
+  const [addOns, setAddOns] = useState<string[]>([]);
+  const toggleAddOn = (id: string, on: boolean) =>
+    setAddOns((prev) => (on ? [...prev, id] : prev.filter((x) => x !== id)));
   const stage = useRef<HTMLDivElement>(null);
   const widthId = useId();
 
@@ -136,6 +140,9 @@ export function MiddleTruncateProof() {
 
   return (
     <>
+      {ADD_ONS.filter((a) => addOns.includes(a.id)).map((a) => (
+        <style key={a.id} dangerouslySetInnerHTML={{ __html: a.css }} />
+      ))}
       <section className="mtp-controls" aria-label="Demo controls">
         <div className="mtp-control">
           <label htmlFor={widthId}>Width</label>
@@ -185,6 +192,19 @@ export function MiddleTruncateProof() {
             <span>Dark rows</span>
           </label>
         </fieldset>
+        <fieldset className="mtp-control mtp-toggles">
+          <legend>Add-ons</legend>
+          {ADD_ONS.map((a) => (
+            <label key={a.id}>
+              <input
+                type="checkbox"
+                checked={addOns.includes(a.id)}
+                onChange={(e) => toggleAddOn(a.id, e.target.checked)}
+              />
+              <span>{a.title}</span>
+            </label>
+          ))}
+        </fieldset>
       </section>
 
       {compare !== "none" && (
@@ -219,19 +239,45 @@ export function MiddleTruncateProof() {
         </pre>
         <p>
           The name goes in twice from the same variable: once as the text that copy, find and screen readers get, once
-          in <code>data-name</code> for the CSS to draw from. <code>dir=&quot;auto&quot;</code> lets Arabic and Hebrew
-          names mirror.
+          in <code>data-name</code> for the CSS to draw from. <code>dir=&quot;auto&quot;</code> keeps each name’s own
+          direction, so punctuation at either end stays where it belongs.
         </p>
       </section>
 
       <section className="mtp-code" aria-labelledby="mtp-css">
         <div className="mtp-code-head">
           <h2 id="mtp-css">CSS</h2>
-          <CopyButton text={TECHNIQUE_CSS} label="Copy CSS" />
+          <CopyButton text={LEAN_CSS} label="Copy CSS" />
         </div>
         <pre>
-          <code>{TECHNIQUE_CSS}</code>
+          <code>{LEAN_CSS}</code>
         </pre>
+        <p>
+          {minifiedLength(LEAN_CSS)} characters minified. Wes Bos’s tip is {minifiedLength(WES_CSS)}, plus the code
+          that splits every name in two before the page loads.
+        </p>
+      </section>
+
+      <section className="mtp-code" aria-labelledby="mtp-add-ons">
+        <h2 id="mtp-add-ons">Add-ons</h2>
+        <p className="mtp-code-intro">
+          Each one covers a case the lean version doesn’t. Add only what your list needs; try them with the
+          toggles above.
+        </p>
+        {ADD_ONS.map((a) => (
+          <div key={a.id} className="mtp-add-on">
+            <div className="mtp-code-head">
+              <h3 id={`mtp-add-on-${a.id}`}>{a.title}</h3>
+              <CopyButton text={a.css} label="Copy" name={`Copy the ${a.title.toLowerCase()} add-on`} />
+            </div>
+            <p>
+              {a.why} <span className="mtp-size">+{minifiedLength(a.css)} characters.</span>
+            </p>
+            <pre>
+              <code>{a.css}</code>
+            </pre>
+          </div>
+        ))}
       </section>
     </>
   );
