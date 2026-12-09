@@ -1,0 +1,286 @@
+/*
+ * Page styles for the middle-truncation proof. The technique itself is in technique.ts
+ * and injected as written; nothing here touches .mt.
+ */
+
+[data-mtp-page] {
+  --mtp-bg: #fbfbfa;
+  --mtp-fg: #1b1b1a;
+  --mtp-muted: #6e6d6a;
+  --mtp-line: #e4e3df;
+  --mtp-card: #ffffff;
+  --mtp-accent: #2f5bd3;
+  --mtp-code-bg: #f3f2ee;
+
+  min-height: 100dvh;
+  padding: clamp(24px, 6vw, 72px) clamp(16px, 5vw, 48px) 96px;
+  background: var(--mtp-bg);
+  color: var(--mtp-fg);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-mtp-page] {
+    --mtp-bg: #111110;
+    --mtp-fg: #ecebe8;
+    --mtp-muted: #9b9a96;
+    --mtp-line: #2c2b29;
+    --mtp-card: #191918;
+    --mtp-accent: #8aa8ff;
+    --mtp-code-bg: #1d1d1b;
+  }
+}
+
+[data-mtp-page] > * {
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+.mtp-header h1 {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 4vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.mtp-header p {
+  margin: 0 0 32px;
+  color: var(--mtp-muted);
+  text-wrap: pretty;
+}
+
+[data-mtp-page] code {
+  font: 0.9em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.mtp-header code,
+.mtp-code p code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--mtp-code-bg);
+  color: var(--mtp-fg);
+}
+
+/* Controls */
+
+.mtp-controls {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.mtp-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+
+.mtp-control > label[for],
+.mtp-control legend {
+  float: left;
+  width: 112px;
+  padding: 0;
+  color: var(--mtp-muted);
+}
+
+.mtp-control input[type="range"] {
+  flex: 1;
+  min-width: 160px;
+  accent-color: var(--mtp-accent);
+}
+
+.mtp-control output {
+  min-width: 48px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.mtp-segmented label,
+.mtp-toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.mtp-segmented input,
+.mtp-toggles input {
+  margin: 0;
+  accent-color: var(--mtp-accent);
+}
+
+.mtp-legend,
+.mtp-hint {
+  margin-block: 0 12px;
+  font-size: 13px;
+  color: var(--mtp-muted);
+}
+
+.mtp-hint {
+  margin-block-start: 8px;
+}
+
+/* The stage: a file list like the tweet's, at the width you pick */
+
+.mtp-stage {
+  --row-bg: var(--mtp-card);
+  --row-fg: var(--mtp-fg);
+  --row-muted: var(--mtp-muted);
+  --row-line: var(--mtp-line);
+
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 24px;
+  overflow: hidden;
+  resize: horizontal;
+  border: 1px solid var(--row-line);
+  border-radius: 12px;
+  background: var(--row-bg);
+  color: var(--row-fg);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.mtp-stage[data-dark] {
+  --row-bg: #121212;
+  --row-fg: #f2f2f2;
+  --row-muted: #9a9a9a;
+  --row-line: #2a2a2a;
+}
+
+.mtp-stage[data-large] {
+  font-size: 30px;
+}
+
+.mtp-list {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.mtp-list + .mtp-list {
+  border-top: 1px solid var(--row-line);
+}
+
+.mtp-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  padding: 7px 14px;
+}
+
+.mtp-icon {
+  display: grid;
+  color: #8a8a8a;
+}
+
+.mtp-icon svg {
+  width: 1em;
+  height: 1.25em;
+  fill: currentColor;
+}
+
+.mtp-icon .mtp-icon-fold {
+  fill: rgb(255 255 255 / 0.45);
+}
+
+.mtp-icon[data-kind="pdf"] { color: #e5484d; }
+.mtp-icon[data-kind="doc"] { color: #3e63dd; }
+.mtp-icon[data-kind="img"] { color: #30a46c; }
+.mtp-icon[data-kind="zip"] { color: #ad7f58; }
+.mtp-icon[data-kind="txt"] { color: #8d8d86; }
+
+.mtp-names {
+  display: grid;
+  gap: 2px;
+}
+
+.mtp-date {
+  color: var(--row-muted);
+  font-size: 0.87em;
+  white-space: nowrap;
+}
+
+.mtp-note {
+  grid-column: 2 / -1;
+  color: var(--row-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.mtp-stage[data-large] .mtp-note {
+  font-size: 12px;
+}
+
+/* Comparison lines, in grey under the CSS one */
+
+.mtp-ref {
+  display: block;
+  overflow: hidden;
+  white-space: pre;
+  color: var(--row-muted);
+}
+
+.mtp-names .wes {
+  color: var(--row-muted);
+}
+
+/* Code */
+
+.mtp-code {
+  margin-top: 48px;
+}
+
+.mtp-code-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mtp-code h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.mtp-code pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--mtp-code-bg);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.mtp-code p {
+  margin: 12px 0 0;
+  color: var(--mtp-muted);
+  font-size: 14px;
+}
+
+.mtp-copy {
+  padding: 4px 10px;
+  border: 1px solid var(--mtp-line);
+  border-radius: 6px;
+  background: var(--mtp-card);
+  color: var(--mtp-fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.mtp-copy:focus-visible,
+.mtp-control input:focus-visible {
+  outline: 2px solid var(--mtp-accent);
+  outline-offset: 2px;
+}
