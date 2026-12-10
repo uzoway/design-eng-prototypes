@@ -48,11 +48,41 @@ export const metadata: Metadata = {
   },
 };
 
+/* What the page is, for search engines and AI answer engines: an article by the site's person,
+   with the CSS itself as its code sample. */
+const ARTICLE_LD = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://uzookafor.com/middle-truncate/#article",
+  headline: title,
+  description,
+  url: "https://uzookafor.com/middle-truncate/",
+  mainEntityOfPage: "https://uzookafor.com/middle-truncate/",
+  image: "https://uzookafor.com/middle-truncate/og.png",
+  inLanguage: "en",
+  datePublished: "2026-12-09",
+  dateModified: "2026-12-10",
+  author: { "@type": "Person", "@id": "https://uzookafor.com/#person", name: "Uzo Okafor", url: "https://uzookafor.com" },
+  keywords: "CSS, middle ellipsis, truncate text in the middle, text-overflow, file names, container queries",
+  isAccessibleForFree: true,
+  hasPart: {
+    "@type": "SoftwareSourceCode",
+    name: "Middle truncation in CSS",
+    programmingLanguage: "CSS",
+    codeSampleType: "full solution",
+    text: CORE_CSS,
+  },
+};
+
 export default function MiddleTruncatePage() {
   return (
     <main data-mtp-page className={inter.variable}>
       {/* The system theme before first paint, over any theme another page stored. */}
       <script dangerouslySetInnerHTML={{ __html: FOLLOW_SYSTEM_SCRIPT }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ARTICLE_LD).replace(/</g, "\\u003c") }}
+      />
       {/* Exactly the CSS shown on the page, injected as written. */}
       <style dangerouslySetInnerHTML={{ __html: CORE_CSS }} />
       <header className="mtp-header">
