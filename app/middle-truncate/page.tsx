@@ -12,13 +12,40 @@ const inter = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-mtp"
    first; this page always opens in the system one (see theme-toggle.tsx). */
 const FOLLOW_SYSTEM_SCRIPT = `try{document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}`;
 
+const title = "Truncate text in the middle with CSS";
 const description =
-  "Truncate long file names in the middle with CSS only: no JavaScript, the name stays one piece of text, and the ellipsis only appears when it doesn't fit.";
+  "A middle ellipsis for long file names with CSS only. No JavaScript and no splitting the string, so the end stays visible and copy, find and screen readers get the whole name.";
+
+/* A page's openGraph and twitter replace the site's rather than merge, so they're complete here. */
+const image = {
+  url: "/middle-truncate/og.png",
+  width: 2400,
+  height: 1260,
+  alt: "A file list with long names cut in the middle, such as Kemi-and-T…g-budget-v3.xlsx and Kemi-and-…r-venue-call.xlsx, so each name keeps its ending.",
+};
 
 export const metadata: Metadata = {
-  title: "Middle truncation in CSS",
+  title,
   description,
   alternates: { canonical: "/middle-truncate" },
+  openGraph: {
+    title: `${title}, no JavaScript`,
+    description,
+    type: "article",
+    url: "/middle-truncate",
+    siteName: "Uzo Okafor",
+    locale: "en_US",
+    publishedTime: "2026-12-09",
+    authors: ["Uzo Okafor"],
+    images: [image],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${title}, no JavaScript`,
+    description,
+    creator: "@uzodev",
+    images: [image.url],
+  },
 };
 
 export default function MiddleTruncatePage() {
@@ -30,7 +57,7 @@ export default function MiddleTruncatePage() {
       <style dangerouslySetInnerHTML={{ __html: CORE_CSS }} />
       <header className="mtp-header">
         <div className="mtp-title">
-          <h1>Middle truncation, in CSS</h1>
+          <h1>Truncate text in the middle, with CSS</h1>
           <ThemeToggle />
         </div>
         <p>

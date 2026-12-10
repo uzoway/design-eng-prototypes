@@ -88,6 +88,8 @@
   font-size: 15px;
   line-height: 20px;
   font-weight: 550;
+  /* The longer title wraps on a phone: even lines, no lone "CSS". */
+  text-wrap: balance;
 }
 
 .mtp-header p {
