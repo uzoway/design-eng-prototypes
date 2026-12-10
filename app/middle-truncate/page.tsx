@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MiddleTruncateProof } from "./proof";
-import { LEAN_CSS, WES_CSS } from "./technique";
+import { CORE_CSS } from "./technique";
 import "./middle-truncate.css";
 
 const description =
@@ -18,14 +18,13 @@ export default function MiddleTruncatePage() {
   return (
     <main data-mtp-page>
       {/* Exactly the CSS shown on the page, injected as written. */}
-      <style dangerouslySetInnerHTML={{ __html: LEAN_CSS }} />
-      <style dangerouslySetInnerHTML={{ __html: WES_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: CORE_CSS }} />
       <header className="mtp-header">
         <h1>Middle truncation, in CSS</h1>
         <p>
-          Long file names lose their end first, and the end is the part that tells files apart:{" "}
-          <code>final-v3.pdf</code> versus <code>final-v4-notes.pdf</code>. This keeps the end and cuts the middle,
-          with no JavaScript. Make the stage narrower and watch.
+          Long file names usually lose their end first, and the end is often what tells files apart:{" "}
+          <code>final-v3.pdf</code> or <code>final-v4-notes.pdf</code>. This keeps the end and cuts the middle, with
+          CSS only.
         </p>
       </header>
       <MiddleTruncateProof />

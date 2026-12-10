@@ -4,30 +4,44 @@
  */
 
 [data-mtp-page] {
-  --mtp-bg: #fbfbfa;
-  --mtp-fg: #1b1b1a;
-  --mtp-muted: #6e6d6a;
-  --mtp-line: #e4e3df;
-  --mtp-card: #ffffff;
-  --mtp-accent: #2f5bd3;
-  --mtp-code-bg: #f3f2ee;
+  --bg: #f6f6f4;
+  --card: #ffffff;
+  --surface: #f4f4f2;
+  --raised: #ffffff;
+  --fg: #171717;
+  --muted: #6f6e69;
+  --faint: #a8a7a2;
+  --line: rgb(0 0 0 / 0.07);
+  --tick: rgb(0 0 0 / 0.16);
+  --ring: #3b82f6;
+  --chip: rgb(0 0 0 / 0.045);
+  --chip-on: rgb(0 0 0 / 0.08);
+  --card-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.08);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   min-height: 100dvh;
-  padding: clamp(24px, 6vw, 72px) clamp(16px, 5vw, 48px) 96px;
-  background: var(--mtp-bg);
-  color: var(--mtp-fg);
+  padding: clamp(40px, 9vw, 96px) clamp(16px, 5vw, 40px) 120px;
+  background: var(--bg);
+  color: var(--fg);
   font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 @media (prefers-color-scheme: dark) {
   [data-mtp-page] {
-    --mtp-bg: #111110;
-    --mtp-fg: #ecebe8;
-    --mtp-muted: #9b9a96;
-    --mtp-line: #2c2b29;
-    --mtp-card: #191918;
-    --mtp-accent: #8aa8ff;
-    --mtp-code-bg: #1d1d1b;
+    --bg: #0a0a0a;
+    --card: #141414;
+    --surface: #1d1d1d;
+    --raised: #262626;
+    --fg: #f5f5f4;
+    --muted: #8e8d88;
+    --faint: #5d5c58;
+    --line: rgb(255 255 255 / 0.07);
+    --tick: rgb(255 255 255 / 0.2);
+    --ring: #60a5fa;
+    --chip: rgb(255 255 255 / 0.06);
+    --chip-on: rgb(255 255 255 / 0.12);
+    --card-shadow: none;
   }
 }
 
@@ -36,123 +50,74 @@
   margin-inline: auto;
 }
 
+[data-mtp-page] code {
+  font: 0.88em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+[data-mtp-page] :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Header */
+
 .mtp-header h1 {
-  margin: 0 0 12px;
-  font-size: clamp(28px, 4vw, 36px);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  font-weight: 650;
+  margin: 0 0 14px;
+  font-size: clamp(30px, 5vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 600;
   text-wrap: balance;
 }
 
 .mtp-header p {
-  margin: 0 0 32px;
-  color: var(--mtp-muted);
+  max-width: 56ch;
+  margin: 0 0 40px;
+  color: var(--muted);
+  line-height: 1.6;
   text-wrap: pretty;
 }
 
-[data-mtp-page] code {
-  font: 0.9em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
 .mtp-header code,
-.mtp-code p code {
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: var(--mtp-code-bg);
-  color: var(--mtp-fg);
+.mtp-section p code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--chip);
+  color: var(--fg);
 }
 
-/* Controls */
+/* The bench: the demo on its own card, controls underneath */
 
-.mtp-controls {
+.mtp-bench {
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+}
+
+.mtp-bench-stage {
   display: grid;
-  gap: 16px;
-  margin-bottom: 20px;
+  justify-items: center;
+  padding: clamp(28px, 6vw, 48px) 20px;
 }
 
-.mtp-control {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: 14px;
+.mtp-bench-stage[data-dragging] {
+  cursor: ew-resize;
+  user-select: none;
 }
 
-.mtp-control > label[for],
-.mtp-control legend {
-  float: left;
-  width: 112px;
-  padding: 0;
-  color: var(--mtp-muted);
-}
-
-.mtp-control input[type="range"] {
-  flex: 1;
-  min-width: 160px;
-  accent-color: var(--mtp-accent);
-}
-
-.mtp-control output {
-  min-width: 48px;
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
-
-.mtp-segmented label,
-.mtp-toggles label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
-.mtp-segmented input,
-.mtp-toggles input {
-  margin: 0;
-  accent-color: var(--mtp-accent);
-}
-
-.mtp-legend,
-.mtp-hint {
-  margin-block: 0 12px;
-  font-size: 13px;
-  color: var(--mtp-muted);
-}
-
-.mtp-hint {
-  margin-block-start: 8px;
-}
-
-/* The stage: a file list like the tweet's, at the width you pick */
+/* The file list, at the width you pick */
 
 .mtp-stage {
-  --row-bg: var(--mtp-card);
-  --row-fg: var(--mtp-fg);
-  --row-muted: var(--mtp-muted);
-  --row-line: var(--mtp-line);
-
+  position: relative;
   box-sizing: border-box;
   max-width: 100%;
   min-width: 24px;
-  overflow: hidden;
-  resize: horizontal;
-  border: 1px solid var(--row-line);
-  border-radius: 12px;
-  background: var(--row-bg);
-  color: var(--row-fg);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--fg);
   font-size: 15px;
   line-height: 1.4;
-}
-
-.mtp-stage[data-dark] {
-  --row-bg: #121212;
-  --row-fg: #f2f2f2;
-  --row-muted: #9a9a9a;
-  --row-line: #2a2a2a;
 }
 
 .mtp-stage[data-large] {
@@ -160,13 +125,14 @@
 }
 
 .mtp-list {
+  overflow: clip;
   margin: 0;
-  padding: 4px 0;
+  padding: 6px 0;
   list-style: none;
 }
 
 .mtp-list + .mtp-list {
-  border-top: 1px solid var(--row-line);
+  border-top: 1px solid var(--line);
 }
 
 .mtp-row {
@@ -200,94 +166,331 @@
 
 .mtp-names {
   display: grid;
-  gap: 2px;
+  min-width: 0;
 }
 
 .mtp-date {
-  color: var(--row-muted);
+  color: var(--muted);
   font-size: 0.87em;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .mtp-note {
   grid-column: 2 / -1;
-  color: var(--row-muted);
+  color: var(--faint);
   font-size: 12px;
   line-height: 1.3;
 }
 
-.mtp-stage[data-large] .mtp-note {
-  font-size: 12px;
+/* The canvas reference opens under each name: space first, then the text */
+
+.mtp-ref-slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    opacity 0.1s,
+    grid-template-rows 0.22s var(--ease-out) 0.08s;
 }
 
-/* Comparison lines, in grey under the CSS one */
+.mtp-ref-slot > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+[data-reference] .mtp-ref-slot {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.28s var(--ease-out),
+    opacity 0.2s 0.1s;
+}
 
 .mtp-ref {
   display: block;
   overflow: hidden;
+  padding-top: 1px;
   white-space: pre;
-  color: var(--row-muted);
+  color: var(--faint);
 }
 
-.mtp-names .wes {
-  color: var(--row-muted);
+/* Drag the list's edge */
+
+.mtp-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -18px;
+  width: 18px;
+  display: grid;
+  place-items: center;
+  cursor: ew-resize;
+  touch-action: none;
 }
 
-/* Code */
-
-.mtp-code {
-  margin-top: 48px;
+.mtp-handle::before {
+  content: "";
+  width: 4px;
+  height: 40px;
+  border-radius: 2px;
+  background: var(--faint);
+  transition:
+    background-color 0.16s,
+    scale 0.2s var(--ease-out);
 }
 
-.mtp-code-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+.mtp-handle:hover::before,
+[data-dragging] .mtp-handle::before {
+  background: var(--fg);
+  scale: 1 1.15;
 }
 
-.mtp-code h2 {
-  margin: 0 0 12px;
-  font-size: 18px;
-  font-weight: 600;
+/* Controls */
+
+.mtp-bench-controls {
+  display: grid;
+  gap: 18px;
+  padding: 20px 24px 24px;
+  border-top: 1px solid var(--line);
 }
 
-.mtp-code pre {
-  margin: 0;
-  padding: 16px;
-  overflow-x: auto;
-  border-radius: 10px;
-  background: var(--mtp-code-bg);
+.mtp-ruler {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 14px;
   font-size: 13px;
-  line-height: 1.55;
 }
 
-.mtp-code p {
-  margin: 12px 0 0;
-  color: var(--mtp-muted);
-  font-size: 14px;
+.mtp-ruler-label,
+.mtp-chips legend {
+  color: var(--muted);
+  font-size: 13px;
 }
 
-.mtp-code h3 {
+.mtp-ruler-track {
+  position: relative;
+  height: 28px;
+  border-radius: 6px;
+}
+
+/* Ticks every 6px; the ones up to the value are bright */
+.mtp-ruler-track::before,
+.mtp-ruler-track::after {
+  content: "";
+  position: absolute;
+  inset: 6px 0;
+  background: repeating-linear-gradient(to right, var(--tick) 0 1.5px, transparent 1.5px 6px);
+  pointer-events: none;
+}
+
+.mtp-ruler-track::after {
+  background-image: repeating-linear-gradient(to right, var(--fg) 0 1.5px, transparent 1.5px 6px);
+  clip-path: inset(0 calc(100% - var(--p)) 0 0);
+}
+
+.mtp-ruler-track:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+.mtp-ruler input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  cursor: ew-resize;
+  appearance: none;
+  outline: none;
+}
+
+.mtp-ruler input::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
+.mtp-ruler input::-webkit-slider-thumb {
+  width: 3px;
+  height: 28px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--fg);
+  appearance: none;
+}
+
+.mtp-ruler input::-moz-range-track {
+  height: 100%;
+  background: transparent;
+}
+
+.mtp-ruler input::-moz-range-thumb {
+  width: 3px;
+  height: 28px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--fg);
+}
+
+.mtp-ruler output {
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.mtp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mtp-chips legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.mtp-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 13px 0 11px;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    scale 0.12s var(--ease-out);
+}
+
+.mtp-chip:hover {
+  color: var(--fg);
+}
+
+.mtp-chip:active {
+  scale: 0.97;
+}
+
+.mtp-chip:has(input:checked) {
+  background: var(--chip-on);
+  color: var(--fg);
+}
+
+.mtp-chip:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.mtp-chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+/* A ring that fills when on */
+.mtp-chip-dot {
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.6;
+  transition: opacity 0.16s;
+}
+
+.mtp-chip-dot::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: currentColor;
+  scale: 0;
+  transition: scale 0.18s var(--ease-out);
+}
+
+.mtp-chip:has(input:checked) .mtp-chip-dot {
+  opacity: 1;
+}
+
+.mtp-chip:has(input:checked) .mtp-chip-dot::after {
+  scale: 1;
+  transition-timing-function: cubic-bezier(0.3, 1.4, 0.4, 1);
+  transition-duration: 0.26s;
+}
+
+.mtp-hint {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Sections */
+
+.mtp-section {
+  margin-top: 72px;
+}
+
+.mtp-section h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.mtp-section h3 {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
 }
 
-.mtp-code .mtp-code-intro {
-  margin: 0 0 8px;
+.mtp-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.mtp-section p {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.mtp-section .mtp-section-intro {
+  margin: 8px 0 0;
 }
 
 .mtp-add-on {
-  margin-top: 24px;
+  margin-top: 36px;
 }
 
-.mtp-add-on .mtp-code-head {
-  align-items: center;
+.mtp-add-on .mtp-section-head {
+  margin-bottom: 0;
 }
 
 .mtp-add-on p {
-  margin: 6px 0 10px;
+  margin: 6px 0 12px;
 }
 
 .mtp-size {
@@ -295,19 +498,149 @@
   font-variant-numeric: tabular-nums;
 }
 
-.mtp-copy {
-  padding: 4px 10px;
-  border: 1px solid var(--mtp-line);
-  border-radius: 6px;
-  background: var(--mtp-card);
-  color: var(--mtp-fg);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
+.mtp-pre {
+  margin: 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  font-size: 12.5px;
+  line-height: 1.65;
 }
 
-.mtp-copy:focus-visible,
-.mtp-control input:focus-visible {
-  outline: 2px solid var(--mtp-accent);
-  outline-offset: 2px;
+.mtp-pre code {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.mtp-comment {
+  color: var(--faint);
+}
+
+/* Copy: the icon swaps to a check */
+
+.mtp-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    scale 0.12s var(--ease-out);
+}
+
+.mtp-copy:hover,
+.mtp-copy[data-copied] {
+  color: var(--fg);
+  background: var(--chip-on);
+}
+
+.mtp-copy:active {
+  scale: 0.97;
+}
+
+.mtp-copy-icons {
+  display: grid;
+  width: 14px;
+  height: 14px;
+}
+
+.mtp-copy-icons svg {
+  grid-area: 1 / 1;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    opacity 0.16s,
+    scale 0.2s var(--ease-out),
+    filter 0.2s;
+}
+
+.mtp-copy-check,
+.mtp-copy[data-copied] .mtp-copy-copy {
+  opacity: 0;
+  scale: 0.5;
+  filter: blur(2px);
+}
+
+.mtp-copy[data-copied] .mtp-copy-check {
+  opacity: 1;
+  scale: 1;
+  filter: none;
+}
+
+/* "Copy" and "Copied" share a cell, so the button keeps its width */
+.mtp-copy-labels {
+  display: grid;
+}
+
+.mtp-copy-labels > span {
+  grid-area: 1 / 1;
+  transition: opacity 0.16s;
+}
+
+.mtp-copy-labels > span:not([data-on]) {
+  opacity: 0;
+}
+
+/* First load: the header and the bench settle in */
+
+@keyframes mtp-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.mtp-header,
+.mtp-bench {
+  animation: mtp-in 0.6s var(--ease-out) both;
+}
+
+.mtp-bench {
+  animation-delay: 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mtp-page] *,
+  [data-mtp-page] *::before,
+  [data-mtp-page] *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .mtp-bench-controls {
+    padding: 18px 16px 20px;
+  }
+  .mtp-bench-stage {
+    padding-inline: 22px;
+  }
+}
+
+.mtp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
