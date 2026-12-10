@@ -125,7 +125,7 @@ export async function session({
       window.__probe = (x, y) => {
         const el = document.elementFromPoint(x, y);
         const c = el ? getComputedStyle(el).cursor : 'auto';
-        const kind = c === 'pointer' ? 'hand' : c === 'text' ? 'ibeam' : 'arrow';
+        const kind = c === 'pointer' ? 'hand' : c === 'text' ? 'ibeam' : c === 'ew-resize' || c === 'col-resize' ? 'resize' : 'arrow';
         let caret = null;
         const a = document.activeElement;
         // Only text fields: a checkbox or radio has selectionStart null, which equals selectionEnd and drew a caret beside it.

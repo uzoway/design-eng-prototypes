@@ -45,6 +45,7 @@ CURSORS = {  # css size and hotspot of each macOS cursor; the PNGs are 10x
     'arrow': ('arrow.png', 17, 23, 4, 4),
     'hand':  ('hand.png', 32, 32, 13, 8),
     'ibeam': ('ibeam.png', 9, 18, 4, 9),
+    'resize': ('resize.png', 24, 24, 12, 12),  # NSCursor.resizeLeftRight, Chrome's ew-resize / col-resize
 }
 # A real macOS cursor doesn't shrink when you click; the press shows in the UI's own :active state.
 # Set above 0 (0.1 was the old default) only if a video needs the click spelled out.
