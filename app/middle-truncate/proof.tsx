@@ -393,6 +393,30 @@ export function MiddleTruncateProof() {
           </div>
         ))}
       </section>
+
+      <section className="mtp-section" aria-labelledby="mtp-support">
+        <SectionHead id="mtp-support" title="Browser support" />
+        <p>
+          It needs size container queries, the <code>lh</code> unit and alternative text in <code>content</code> (the{" "}
+          <code>/ &quot;&quot;</code> after <code>attr()</code>). By MDN’s compatibility data, that means Chrome and Edge
+          109, Safari 17.4 and Firefox 128 or later. I tested it in current Chrome, Firefox and Safari, in Safari 18 on a
+          Mac, and on an iPhone.
+        </p>
+      </section>
+
+      <section className="mtp-section" aria-labelledby="mtp-native">
+        <SectionHead id="mtp-native" title="Is there a text-overflow: middle?" />
+        <p>
+          Not yet. A middle ellipsis has been discussed by the CSS Working Group since 2019 (
+          <a href="https://github.com/w3c/csswg-drafts/issues/3937">csswg-drafts #3937</a>), and in April 2024 the group
+          resolved to start work on one in CSS Overflow Level 4. The idea is a <code>middle</code> position for{" "}
+          <code>text-overflow</code>, but the syntax isn’t settled and no browser ships it.
+        </p>
+        <p>
+          Until then, the usual way is to split the name in two, by hand or in JavaScript, and give the first half an
+          ellipsis. This does it without the split.
+        </p>
+      </section>
     </MotionConfig>
   );
 }

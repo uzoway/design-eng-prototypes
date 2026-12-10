@@ -357,6 +357,17 @@
 .mtp-section p code {
   color: var(--foreground);
 }
+.mtp-section p a {
+  color: var(--foreground);
+  text-decoration-color: var(--faint);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mtp-section p a:hover {
+    text-decoration-color: currentColor;
+  }
+}
 
 .mtp-section .mtp-intro {
   margin-top: 4px;
