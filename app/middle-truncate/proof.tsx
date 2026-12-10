@@ -375,7 +375,10 @@ export function MiddleTruncateProof() {
           <CopyButton text={CORE_CSS} label="Copy CSS" />
         </SectionHead>
         <Code>{CORE_CSS}</Code>
-        <p>{minifiedLength(CORE_CSS)} characters minified.</p>
+        <p>
+          {minifiedLength(CORE_CSS)} characters minified. Also on{" "}
+          <a href="https://github.com/uzoway/css-middle-truncate">GitHub</a>, with the add-ons as files and a plain demo.
+        </p>
       </section>
 
       <section className="mtp-section" aria-labelledby="mtp-add-ons">

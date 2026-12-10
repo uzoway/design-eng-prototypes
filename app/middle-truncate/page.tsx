@@ -70,6 +70,8 @@ const ARTICLE_LD = {
     name: "Middle truncation in CSS",
     programmingLanguage: "CSS",
     codeSampleType: "full solution",
+    codeRepository: "https://github.com/uzoway/css-middle-truncate",
+    license: "https://opensource.org/license/mit",
     text: CORE_CSS,
   },
 };

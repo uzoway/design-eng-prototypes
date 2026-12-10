@@ -8,7 +8,7 @@ export function GET() {
   const fence = (lang: string, code: string) => "```" + lang + "\n" + code + "\n```";
   const md = `# Truncate text in the middle with CSS
 
-By Uzo Okafor. Live demo: https://uzookafor.com/middle-truncate/
+By Uzo Okafor. Live demo: https://uzookafor.com/middle-truncate/ Source: https://github.com/uzoway/css-middle-truncate (MIT).
 
 A middle ellipsis for long file names, with CSS only: no JavaScript and no splitting the string. Long file names usually lose their end first, and the end is often what tells files apart: \`budget-v3.xlsx\` or \`budget-v4-after-venue-call.xlsx\`. This keeps the end and cuts the middle, so \`Kemi-and-Tolu-wedding-budget-v3.xlsx\` shows as \`Kemi-and-T…g-budget-v3.xlsx\` when the row is too narrow.
 
@@ -32,7 +32,7 @@ The name comes from one variable: once as the text that copy, find and screen re
 
 ${fence("css", CORE_CSS)}
 
-${minifiedLength(CORE_CSS)} characters minified.
+${minifiedLength(CORE_CSS)} characters minified. The add-ons are also files in the repo.
 
 ## Add-ons
 
