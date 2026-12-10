@@ -87,7 +87,9 @@
         "--prefix",
         "../nebex-within-minutes",
         "run",
-        "dev"
+        "dev",
+        "--",
+        "--bypass-lock"
       ],
       "port": 5195
     }
