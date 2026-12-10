@@ -334,6 +334,29 @@ export function MiddleTruncateProof() {
         </div>
       </section>
 
+      <section className="mtp-section" aria-labelledby="mtp-how">
+        <SectionHead id="mtp-how" title="How it works" />
+        <p>
+          Browsers can only cut text at the end. <code>text-overflow: ellipsis</code> drops whatever comes last, and in a
+          file name that’s usually the part you need: the version, the date, the extension.
+        </p>
+        <p>
+          Here the name stays one piece of text, and CSS works out whether it fits. A hidden copy of the name is turned on
+          its side with <code>writing-mode</code>, so its height is the name’s width. A size container query compares the
+          two: when the box is taller than it is wide, the name is wider than the row.
+        </p>
+        <p>
+          Only then does the visible line change. It becomes a right-to-left paragraph that starts with another copy of the
+          name and a “…”, and <code>text-indent</code> sets where its first line breaks, so the second line reads start,
+          “…”, end. Only that line shows. The end it keeps is about 12 characters wide by default (<code>--end</code>),
+          and every cut falls between whole characters, so emoji and accents are never split.
+        </p>
+        <p>
+          Nothing runs in JavaScript and nothing is split, so copy, find in page and screen readers get the whole name,
+          and the “…” only appears when the name doesn’t fit.
+        </p>
+      </section>
+
       <section className="mtp-section" aria-labelledby="mtp-markup">
         <SectionHead id="mtp-markup" title="Markup">
           <CopyButton text={TECHNIQUE_MARKUP} label="Copy markup" />
