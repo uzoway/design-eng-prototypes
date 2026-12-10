@@ -19,8 +19,6 @@ export const metadata: Metadata = {
   title: "Middle truncation in CSS",
   description,
   alternates: { canonical: "/middle-truncate" },
-  // Unlisted until the write-up is out.
-  robots: { index: false, follow: false },
 };
 
 export default function MiddleTruncatePage() {

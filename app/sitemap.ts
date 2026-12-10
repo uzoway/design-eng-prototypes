@@ -5,8 +5,8 @@ export const dynamic = "force-static";
 
 const siteUrl = "https://uzookafor.com";
 
-// Live concept pages that are not in the lab list but are linked from my Contra projects.
-const unlisted = ["/skip-ai-overview", "/linkedin-nav"];
+// Live pages that are not in the lab list: concepts linked from my Contra projects, and write-ups.
+const unlisted = ["/skip-ai-overview", "/linkedin-nav", "/middle-truncate"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
