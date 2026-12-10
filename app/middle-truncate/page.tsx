@@ -27,7 +27,7 @@ const image = {
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: "/middle-truncate" },
+  alternates: { canonical: "/middle-truncate", types: { "text/markdown": "/middle-truncate.md" } },
   openGraph: {
     title: `${title}, no JavaScript`,
     description,
