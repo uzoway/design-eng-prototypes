@@ -95,7 +95,7 @@
   text-wrap: pretty;
 }
 
-/* The toggle waits for the stored theme, so it never shows the wrong one first. */
+/* The toggle waits for the provider, so it never shows the wrong theme first. */
 .mtp-theme {
   opacity: 0;
   transition: opacity 0.2s var(--ease-out);
@@ -114,7 +114,8 @@
 .mtp-tile {
   display: grid;
   justify-items: center;
-  padding: 40px 28px;
+  /* Scales with the window rather than stepping at a breakpoint, so nothing jumps. */
+  padding: clamp(28px, 7vw, 40px) clamp(20px, 5vw, 28px);
   border-radius: 14px;
   background: var(--tile);
 }
@@ -178,7 +179,8 @@
 
 .mtp-icon[data-kind="pdf"] { color: #e5484d; }
 .mtp-icon[data-kind="doc"] { color: #3e63dd; }
-.mtp-icon[data-kind="img"] { color: #30a46c; }
+.mtp-icon[data-kind="sheet"] { color: #30a46c; }
+.mtp-icon[data-kind="img"] { color: #d6409f; }
 .mtp-icon[data-kind="zip"] { color: #ad7f58; }
 .mtp-icon[data-kind="txt"] { color: #8d8d86; }
 
@@ -303,11 +305,14 @@
   margin-top: 28px;
 }
 
+.mtp-options-wrap {
+  margin-top: 24px;
+}
+
 .mtp-options {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
-  margin-top: 24px;
 }
 
 .mtp-label {
@@ -328,6 +333,7 @@
 .mtp-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   min-height: 28px;
 }
@@ -338,12 +344,6 @@
   font-size: 14px;
   line-height: 20px;
   font-weight: 550;
-}
-
-.mtp-rule {
-  flex: 1;
-  height: 1px;
-  background: var(--border);
 }
 
 .mtp-section p {
@@ -401,26 +401,28 @@
   display: grid;
 }
 
+/* Copy blurs into the tick and back: the leaving glyph goes soft and fades as the
+   arriving one comes into focus, so it reads as one glyph changing, not two swapping. */
 .mtp-swap > svg {
   grid-area: 1 / 1;
   opacity: 1;
   filter: blur(0);
   scale: 1;
   transition:
-    opacity 0.08s var(--ease-out),
-    filter 0.08s var(--ease-out),
-    scale 0.08s var(--ease-out);
+    opacity 0.2s var(--ease-out),
+    filter 0.2s var(--ease-out),
+    scale 0.2s var(--ease-out);
 }
 
 .mtp-swap > .mtp-swap-to,
 [data-copied] .mtp-swap > .mtp-swap-from {
   opacity: 0;
-  filter: blur(4px);
-  scale: 0.6;
+  filter: blur(6px);
+  scale: 0.8;
   transition:
-    opacity 0.06s var(--ease-out),
-    filter 0.06s var(--ease-out),
-    scale 0.06s var(--ease-out);
+    opacity 0.16s var(--ease-out),
+    filter 0.16s var(--ease-out),
+    scale 0.16s var(--ease-out);
 }
 
 [data-copied] .mtp-swap > .mtp-swap-to {
@@ -428,9 +430,9 @@
   filter: blur(0);
   scale: 1;
   transition:
-    opacity 0.08s var(--ease-out),
-    filter 0.08s var(--ease-out),
-    scale 0.08s var(--ease-out);
+    opacity 0.2s var(--ease-out),
+    filter 0.2s var(--ease-out),
+    scale 0.2s var(--ease-out);
 }
 
 [data-copied].mtp-copy {
@@ -490,7 +492,30 @@
   .mtp-options {
     grid-template-columns: 1fr;
   }
-  .mtp-tile {
-    padding: 28px 20px;
-  }
+}
+
+/* Theme switch: the browser's own surfaces follow the page, so overscroll and the
+   scrollbar match the theme instead of the site's default cream. */
+html:has([data-mtp-page]) {
+  color-scheme: light;
+}
+
+html:has([data-mtp-page]) body {
+  background-color: #fdfdfc;
+}
+
+html[data-theme="dark"]:has([data-mtp-page]) {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"]:has([data-mtp-page]) body {
+  background-color: #0b0b0b;
+}
+
+/* The whole page crosses over in one piece (see theme-toggle.tsx). A fade is what
+   reduced motion keeps, so it stays. */
+html[data-mtp-theme-switch]::view-transition-old(root),
+html[data-mtp-theme-switch]::view-transition-new(root) {
+  animation-duration: 0.22s;
+  animation-timing-function: ease;
 }

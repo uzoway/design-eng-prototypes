@@ -5,7 +5,6 @@
  */
 export const CORE_CSS = `/* Middle truncation for file names. CSS only. */
 .mt {
-  --n: attr(data-name);
   display: grid;
   min-width: 0;
   height: 1lh;
@@ -21,7 +20,7 @@ export const CORE_CSS = `/* Middle truncation for file names. CSS only. */
 }
 .mt::before,
 .mt::after {
-  content: var(--n) / "";
+  content: attr(data-name) / "";
   visibility: hidden;
 }
 /* Gives the row the name's width, like plain text */
@@ -54,7 +53,7 @@ export const CORE_CSS = `/* Middle truncation for file names. CSS only. */
     );
   }
   .mt > * > *::before {
-    content: "\\2068" var(--n) "\\2069\\2026\\2068" / "";
+    content: "\\2068" attr(data-name) "\\2069\\2026\\2068" / "";
   }
 }`;
 
@@ -81,7 +80,7 @@ export const ADD_ONS: AddOn[] = [
 }
 @container (orientation: portrait) {
   .mt > * > *::before {
-    content: "\\2068" var(--n) "\\2069\\2026\\A" / "";
+    content: "\\2068" attr(data-name) "\\2069\\2026\\A" / "";
   }
 }`,
   },
@@ -116,6 +115,8 @@ export const minifiedLength = (css: string) =>
     .replace(/;}/g, "}")
     .trim().length;
 
-export const TECHNIQUE_MARKUP = `<span class="mt" data-name="Q4-board-deck-final-v3.pdf">
-  <span><span dir="auto">Q4-board-deck-final-v3.pdf</span></span>
+export const TECHNIQUE_MARKUP = `<span class="mt" data-name="budget-v3.xlsx">
+  <span>
+    <span dir="auto" data-name="budget-v3.xlsx">budget-v3.xlsx</span>
+  </span>
 </span>`;

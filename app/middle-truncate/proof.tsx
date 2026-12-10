@@ -6,20 +6,24 @@ import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CheckboxGroup, CheckboxItem } from "@/components/ui/checkbox-group";
 import { Slider } from "@/components/ui/slider";
-import { EDGE_ROWS, TWEET_ROWS, type FileRow } from "./names";
+import { EDGE_ROWS, FILE_ROWS, type FileRow } from "./names";
 import { referenceTruncate } from "./reference";
 import { ADD_ONS, CORE_CSS, TECHNIQUE_MARKUP, minifiedLength } from "./technique";
+import { useHeightMorph } from "./use-height-morph";
 
 const MIN_WIDTH = 24;
 const MAX_WIDTH = 640;
 const DEFAULT_WIDTH = 300;
 
-/* The name, the way the technique wants it: once as text, once in data-name. */
+/* The name, the way the technique wants it: once as text, and in data-name on the two
+   elements whose generated copies draw it. */
 function MiddleTruncate({ name }: { name: string }) {
   return (
     <span className="mt" data-name={name}>
       <span>
-        <span dir="auto">{name}</span>
+        <span dir="auto" data-name={name}>
+          {name}
+        </span>
       </span>
     </span>
   );
@@ -107,7 +111,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
         className="mtp-copy"
         onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true))}
       >
-        {/* Both glyphs share one cell and crossfade, so the button never resizes. */}
+        {/* Both glyphs share one cell, so the button never resizes; one blurs into the other. */}
         <span className="mtp-swap" aria-hidden="true">
           <Copy className="mtp-swap-from" />
           <Check className="mtp-swap-to" />
@@ -130,13 +134,12 @@ function Code({ children }: { children: string }) {
   );
 }
 
-/* A heading with a hairline running to the copy button, as in a printed index. */
+/* A heading with its copy button at the far end. */
 function SectionHead({ id, title, level = 2, children }: { id?: string; title: string; level?: 2 | 3; children?: ReactNode }) {
   const H = level === 2 ? "h2" : "h3";
   return (
     <div className="mtp-head">
       <H id={id}>{title}</H>
-      <span className="mtp-rule" aria-hidden="true" />
       {children}
     </div>
   );
@@ -152,6 +155,13 @@ export function MiddleTruncateProof() {
   const [addOns, setAddOns] = useState<Set<number>>(() => new Set());
   const [dragging, setDragging] = useState(false);
   const tile = useRef<HTMLDivElement>(null);
+  // Heights that change with the width (wrapping notes, stacking columns) morph.
+  const listsOuter = useRef<HTMLDivElement>(null);
+  const listsInner = useRef<HTMLDivElement>(null);
+  const optionsOuter = useRef<HTMLDivElement>(null);
+  const optionsInner = useRef<HTMLDivElement>(null);
+  const holdLists = useHeightMorph(listsOuter, listsInner);
+  useHeightMorph(optionsOuter, optionsInner, { glide: true });
   const drag = useRef<{ x: number; w: number } | null>(null);
   const reference = views.has(0);
   const rtlPage = views.has(1);
@@ -237,8 +247,12 @@ export function MiddleTruncateProof() {
             data-large={largeText || undefined}
             data-reference={reference || undefined}
           >
-            <FileList rows={TWEET_ROWS} reference={reference} label="File names" />
-            <FileList rows={EDGE_ROWS} reference={reference} label="Edge cases" />
+            <div ref={listsOuter}>
+              <div ref={listsInner}>
+                <FileList rows={FILE_ROWS} reference={reference} label="File names" />
+                <FileList rows={EDGE_ROWS} reference={reference} label="Edge cases" />
+              </div>
+            </div>
             <div
               className="mtp-handle"
               aria-hidden="true"
@@ -256,7 +270,16 @@ export function MiddleTruncateProof() {
           <span data-on={reference || undefined}>In grey: the same rule worked out with canvas.</span>
         </p>
 
-        <div className="mtp-width">
+        {/* The scrubber doesn't take focus when pressed, so arrow keys after a drag scrolled the
+            page. Focus its thumb, without the ring (that's for the keyboard), like a native range. */}
+        <div
+          className="mtp-width"
+          onPointerDown={(e) =>
+            e.currentTarget
+              .querySelector<HTMLElement>('[role="slider"]')
+              ?.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
+          }
+        >
           <Slider
             variant="scrubber"
             label="Width"
@@ -269,26 +292,44 @@ export function MiddleTruncateProof() {
           />
         </div>
 
-        <div className="mtp-options">
-          <div>
-            <h3 id="mtp-view" className="mtp-label">
-              View
-            </h3>
-            <CheckboxGroup size="compact" checkedIndices={views} aria-labelledby="mtp-view">
-              {VIEWS.map((v, i) => (
-                <CheckboxItem key={v} index={i} label={v} checked={views.has(i)} onToggle={() => toggle(setViews, i)} />
-              ))}
-            </CheckboxGroup>
-          </div>
-          <div>
-            <h3 id="mtp-addons-pick" className="mtp-label">
-              Add-ons
-            </h3>
-            <CheckboxGroup size="compact" checkedIndices={addOns} aria-labelledby="mtp-addons-pick">
-              {ADD_ONS.map((a, i) => (
-                <CheckboxItem key={a.id} index={i} label={a.title} checked={addOns.has(i)} onToggle={() => toggle(setAddOns, i)} />
-              ))}
-            </CheckboxGroup>
+        <div ref={optionsOuter} className="mtp-options-wrap">
+          <div ref={optionsInner} className="mtp-options">
+            <div>
+              <h3 id="mtp-view" className="mtp-label">
+                View
+              </h3>
+              <CheckboxGroup size="compact" checkedIndices={views} aria-labelledby="mtp-view">
+                {VIEWS.map((v, i) => (
+                  <CheckboxItem
+                    key={v}
+                    index={i}
+                    label={v}
+                    checked={views.has(i)}
+                    onToggle={() => {
+                      // The reference opens its own room, row by row; the list follows it as is.
+                      if (i === 0) holdLists(450);
+                      toggle(setViews, i);
+                    }}
+                  />
+                ))}
+              </CheckboxGroup>
+            </div>
+            <div>
+              <h3 id="mtp-addons-pick" className="mtp-label">
+                Add-ons
+              </h3>
+              <CheckboxGroup size="compact" checkedIndices={addOns} aria-labelledby="mtp-addons-pick">
+                {ADD_ONS.map((a, i) => (
+                  <CheckboxItem
+                    key={a.id}
+                    index={i}
+                    label={a.title}
+                    checked={addOns.has(i)}
+                    onToggle={() => toggle(setAddOns, i)}
+                  />
+                ))}
+              </CheckboxGroup>
+            </div>
           </div>
         </div>
       </section>
@@ -299,9 +340,10 @@ export function MiddleTruncateProof() {
         </SectionHead>
         <Code>{TECHNIQUE_MARKUP}</Code>
         <p>
-          The name goes in twice from the same variable: once as the text that copy, find and screen readers get, once
-          in <code>data-name</code> for the CSS to draw from. <code>dir=&quot;auto&quot;</code> keeps each name’s own
-          direction.
+          The name comes from one variable: once as the text that copy, find and screen readers get, and in{" "}
+          <code>data-name</code> on the outer and inner spans for the CSS to draw from. Each needs its own copy, because
+          Safari 18 reads <code>attr()</code> from the element that uses it. <code>dir=&quot;auto&quot;</code> keeps
+          each name’s own direction.
         </p>
       </section>
 

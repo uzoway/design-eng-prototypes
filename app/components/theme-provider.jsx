@@ -47,6 +47,8 @@ export function ThemeProvider({ children }) {
   const hasExplicitThemeRef = useRef(false);
   /* A page's own default, used until the visitor picks a theme. */
   const pageDefaultRef = useRef(null);
+  /* A page that always opens in the system theme and never stores a choice. */
+  const followSystemRef = useRef(false);
   const mediaQueryRef = useRef(null);
 
   useEffect(() => {
@@ -54,16 +56,19 @@ export function ThemeProvider({ children }) {
     const storedTheme = getStoredTheme();
 
     mediaQueryRef.current = mediaQuery;
-    hasExplicitThemeRef.current = Boolean(storedTheme);
+    hasExplicitThemeRef.current =
+      !followSystemRef.current && Boolean(storedTheme);
 
-    const initialTheme =
-      storedTheme ?? pageDefaultRef.current ?? getSystemTheme(mediaQuery);
+    const initialTheme = followSystemRef.current
+      ? getSystemTheme(mediaQuery)
+      : (storedTheme ?? pageDefaultRef.current ?? getSystemTheme(mediaQuery));
 
     applyTheme(initialTheme);
     setThemeState(initialTheme);
 
     function handleSystemThemeChange(event) {
-      if (hasExplicitThemeRef.current || pageDefaultRef.current) return;
+      if (hasExplicitThemeRef.current) return;
+      if (pageDefaultRef.current && !followSystemRef.current) return;
 
       const nextTheme = event.matches ? "dark" : "light";
 
@@ -79,7 +84,9 @@ export function ThemeProvider({ children }) {
     };
   }, []);
 
-  function setTheme(nextTheme) {
+  /* options.transition: false skips the per-element color transition, for a
+     caller that animates the change itself (a view transition). */
+  function setTheme(nextTheme, options) {
     if (!isValidTheme(nextTheme)) return;
 
     const root = document.documentElement;
@@ -88,7 +95,7 @@ export function ThemeProvider({ children }) {
 
     window.clearTimeout(transitionTimerRef.current);
 
-    if (reducedMotion) {
+    if (reducedMotion || options?.transition === false) {
       delete root.dataset.themeTransitioning;
     } else {
       root.dataset.themeTransitioning = "true";
@@ -100,6 +107,8 @@ export function ThemeProvider({ children }) {
 
     applyTheme(nextTheme);
     setThemeState(nextTheme);
+
+    if (followSystemRef.current) return;
 
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
@@ -121,11 +130,33 @@ export function ThemeProvider({ children }) {
     setThemeState(nextTheme);
   }
 
+  /* On: the system theme, now and as it changes, until the visitor picks one
+     for this visit. Off: back to the stored theme, or the default. */
+  function setFollowSystem(on) {
+    followSystemRef.current = on;
+
+    if (!mediaQueryRef.current) return;
+
+    const storedTheme = getStoredTheme();
+
+    hasExplicitThemeRef.current = !on && Boolean(storedTheme);
+
+    const nextTheme = on
+      ? getSystemTheme(mediaQueryRef.current)
+      : (storedTheme ??
+        pageDefaultRef.current ??
+        getSystemTheme(mediaQueryRef.current));
+
+    applyTheme(nextTheme);
+    setThemeState(nextTheme);
+  }
+
   const value = useMemo(
     () => ({
       theme,
       setTheme,
       setPageDefault,
+      setFollowSystem,
       isReady: theme !== null,
     }),
     [theme],
@@ -160,4 +191,21 @@ export function usePageDefaultTheme(pageTheme) {
     // setPageDefault only touches refs and state setters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageTheme]);
+}
+
+/**
+ * Opens one page in the visitor's system theme, whatever another page stored,
+ * and keeps a choice made on it to this visit. Pair it with an inline script
+ * for first paint.
+ */
+export function useFollowSystemTheme() {
+  const { setFollowSystem } = useTheme();
+
+  useLayoutEffect(() => {
+    setFollowSystem(true);
+
+    return () => setFollowSystem(false);
+    // setFollowSystem only touches refs and state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 }
