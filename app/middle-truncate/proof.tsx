@@ -1,6 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { MotionConfig } from "motion/react";
+import { Check, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CheckboxGroup, CheckboxItem } from "@/components/ui/checkbox-group";
+import { Slider } from "@/components/ui/slider";
 import { EDGE_ROWS, TWEET_ROWS, type FileRow } from "./names";
 import { referenceTruncate } from "./reference";
 import { ADD_ONS, CORE_CSS, TECHNIQUE_MARKUP, minifiedLength } from "./technique";
@@ -89,34 +94,29 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 1600);
+    const t = setTimeout(() => setCopied(false), 1400);
     return () => clearTimeout(t);
   }, [copied]);
   return (
-    <button
-      type="button"
-      className="mtp-copy"
-      data-copied={copied || undefined}
-      aria-label={label}
-      onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true))}
-    >
-      <span className="mtp-copy-icons" aria-hidden="true">
-        <svg viewBox="0 0 16 16" className="mtp-copy-copy">
-          <rect x="5.5" y="5.5" width="8" height="8" rx="2" />
-          <path d="M10.5 3.5v-.25A1.75 1.75 0 0 0 8.75 1.5h-5.5A1.75 1.75 0 0 0 1.5 3.25v5.5c0 .97.78 1.75 1.75 1.75h.25" />
-        </svg>
-        <svg viewBox="0 0 16 16" className="mtp-copy-check">
-          <path d="m3.5 8.5 3 3 6-7" />
-        </svg>
-      </span>
-      <span className="mtp-copy-labels" aria-hidden="true">
-        <span data-on={!copied || undefined}>Copy</span>
-        <span data-on={copied || undefined}>Copied</span>
-      </span>
+    <>
+      <Button
+        variant="ghost"
+        size="icon-compact"
+        aria-label={label}
+        data-copied={copied || undefined}
+        className="mtp-copy"
+        onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true))}
+      >
+        {/* Both glyphs share one cell and crossfade, so the button never resizes. */}
+        <span className="mtp-swap" aria-hidden="true">
+          <Copy className="mtp-swap-from" />
+          <Check className="mtp-swap-to" />
+        </span>
+      </Button>
       <span className="mtp-sr" aria-live="polite">
         {copied ? "Copied" : ""}
       </span>
-    </button>
+    </>
   );
 }
 
@@ -130,33 +130,43 @@ function Code({ children }: { children: string }) {
   );
 }
 
-function Chip({ checked, onChange, children }: { checked: boolean; onChange: (on: boolean) => void; children: ReactNode }) {
+/* A heading with a hairline running to the copy button, as in a printed index. */
+function SectionHead({ id, title, level = 2, children }: { id?: string; title: string; level?: 2 | 3; children?: ReactNode }) {
+  const H = level === 2 ? "h2" : "h3";
   return (
-    <label className="mtp-chip">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span className="mtp-chip-dot" aria-hidden="true" />
-      <span>{children}</span>
-    </label>
+    <div className="mtp-head">
+      <H id={id}>{title}</H>
+      <span className="mtp-rule" aria-hidden="true" />
+      {children}
+    </div>
   );
 }
 
-export function MiddleTruncateProof() {
-  const [width, setWidth] = useState(DEFAULT_WIDTH);
-  const [room, setRoom] = useState(MAX_WIDTH);
-  const [reference, setReference] = useState(false);
-  const [rtlPage, setRtlPage] = useState(false);
-  const [largeText, setLargeText] = useState(false);
-  const [addOns, setAddOns] = useState<string[]>([]);
-  const [dragging, setDragging] = useState(false);
-  const toggleAddOn = (id: string, on: boolean) =>
-    setAddOns((prev) => (on ? [...prev, id] : prev.filter((x) => x !== id)));
-  const bench = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; w: number } | null>(null);
-  const widthId = useId();
+const VIEWS = ["Canvas reference", "Right-to-left page", "200% text"] as const;
 
-  // The list can't be wider than the bench it sits on.
+export function MiddleTruncateProof() {
+  // null until the visitor picks a width: then it follows the room the tile has.
+  const [width, setWidth] = useState<number | null>(null);
+  const [room, setRoom] = useState(MAX_WIDTH);
+  const [views, setViews] = useState<Set<number>>(() => new Set());
+  const [addOns, setAddOns] = useState<Set<number>>(() => new Set());
+  const [dragging, setDragging] = useState(false);
+  const tile = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; w: number } | null>(null);
+  const reference = views.has(0);
+  const rtlPage = views.has(1);
+  const largeText = views.has(2);
+  const toggle = (set: (f: (s: Set<number>) => Set<number>) => void, i: number) =>
+    set((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
+
+  // The list can't be wider than the tile it sits on.
   useEffect(() => {
-    const el = bench.current;
+    const el = tile.current;
     if (!el) return;
     const observer = new ResizeObserver(() => {
       const cs = getComputedStyle(el);
@@ -168,10 +178,13 @@ export function MiddleTruncateProof() {
   }, []);
 
   const max = room;
-  const shown = Math.min(width, max);
+  // On a narrow screen, start short of the end so the edge has somewhere to go.
+  const startWidth = Math.min(DEFAULT_WIDTH, Math.round(room * 0.82));
+  const shown = Math.min(width ?? startWidth, max);
   const clamp = useCallback((w: number) => Math.round(Math.max(MIN_WIDTH, Math.min(max, w))), [max]);
-  // The list is centred, so the handle moves half as far as the list grows: double the pointer's travel.
+  // The list is centred, so its edge moves half as far as it grows: double the pointer's travel.
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    cancelAnimationFrame(resetFrame.current);
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { x: e.clientX, w: shown };
     setDragging(true);
@@ -181,19 +194,42 @@ export function MiddleTruncateProof() {
     const dx = (e.clientX - drag.current.x) * (rtlPage ? -2 : 2);
     setWidth(clamp(drag.current.w + dx));
   };
+  // Reset glides back, so you watch the names re-cut on the way; a drag in the
+  // middle of it takes over at once.
+  const resetFrame = useRef(0);
+  const resetWidth = () => {
+    cancelAnimationFrame(resetFrame.current);
+    const from = shown;
+    const to = startWidth;
+    if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setWidth(null);
+      return;
+    }
+    const start = performance.now();
+    const duration = 280;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 4);
+      setWidth(Math.round(from + (to - from) * eased));
+      if (t < 1) resetFrame.current = requestAnimationFrame(step);
+      else setWidth(null);
+    };
+    resetFrame.current = requestAnimationFrame(step);
+  };
+  useEffect(() => () => cancelAnimationFrame(resetFrame.current), []);
   const endDrag = () => {
     drag.current = null;
     setDragging(false);
   };
 
   return (
-    <>
-      {ADD_ONS.filter((a) => addOns.includes(a.id)).map((a) => (
+    <MotionConfig reducedMotion="user">
+      {ADD_ONS.filter((_, i) => addOns.has(i)).map((a) => (
         <style key={a.id} dangerouslySetInnerHTML={{ __html: a.css }} />
       ))}
 
-      <section className="mtp-bench" aria-label="Demo">
-        <div ref={bench} className="mtp-bench-stage" data-dragging={dragging || undefined}>
+      <section className="mtp-demo" aria-label="Demo">
+        <div ref={tile} className="mtp-tile" data-dragging={dragging || undefined}>
           <div
             className="mtp-stage"
             style={{ width: shown }}
@@ -210,63 +246,57 @@ export function MiddleTruncateProof() {
               onPointerMove={onPointerMove}
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
-              onDoubleClick={() => setWidth(DEFAULT_WIDTH)}
+              onDoubleClick={resetWidth}
             />
           </div>
         </div>
 
-        <div className="mtp-bench-controls">
-          <div className="mtp-ruler" style={{ "--p": `${((shown - MIN_WIDTH) / Math.max(1, max - MIN_WIDTH)) * 100}%` } as CSSProperties}>
-            <label htmlFor={widthId} className="mtp-ruler-label">
-              Width
-            </label>
-            <div className="mtp-ruler-track">
-              <input
-                id={widthId}
-                type="range"
-                min={MIN_WIDTH}
-                max={max}
-                value={shown}
-                onChange={(e) => setWidth(Number(e.target.value))}
-              />
-            </div>
-            <output htmlFor={widthId}>{shown}px</output>
-          </div>
+        <p className="mtp-caption">
+          <span data-on={!reference || undefined}>Drag the list’s edge. Double-click it to reset.</span>
+          <span data-on={reference || undefined}>In grey: the same rule worked out with canvas.</span>
+        </p>
 
-          <fieldset className="mtp-chips">
-            <legend>View</legend>
-            <Chip checked={reference} onChange={setReference}>
-              Canvas reference
-            </Chip>
-            <Chip checked={rtlPage} onChange={setRtlPage}>
-              Right-to-left page
-            </Chip>
-            <Chip checked={largeText} onChange={setLargeText}>
-              200% text
-            </Chip>
-          </fieldset>
-          <fieldset className="mtp-chips">
-            <legend>Add-ons</legend>
-            {ADD_ONS.map((a) => (
-              <Chip key={a.id} checked={addOns.includes(a.id)} onChange={(on) => toggleAddOn(a.id, on)}>
-                {a.title}
-              </Chip>
-            ))}
-          </fieldset>
+        <div className="mtp-width">
+          <Slider
+            variant="scrubber"
+            label="Width"
+            min={MIN_WIDTH}
+            max={max}
+            step={1}
+            value={shown}
+            onChange={(v) => setWidth(Array.isArray(v) ? v[0] : v)}
+            formatValue={(v) => `${v}px`}
+          />
+        </div>
+
+        <div className="mtp-options">
+          <div>
+            <h3 id="mtp-view" className="mtp-label">
+              View
+            </h3>
+            <CheckboxGroup size="compact" checkedIndices={views} aria-labelledby="mtp-view">
+              {VIEWS.map((v, i) => (
+                <CheckboxItem key={v} index={i} label={v} checked={views.has(i)} onToggle={() => toggle(setViews, i)} />
+              ))}
+            </CheckboxGroup>
+          </div>
+          <div>
+            <h3 id="mtp-addons-pick" className="mtp-label">
+              Add-ons
+            </h3>
+            <CheckboxGroup size="compact" checkedIndices={addOns} aria-labelledby="mtp-addons-pick">
+              {ADD_ONS.map((a, i) => (
+                <CheckboxItem key={a.id} index={i} label={a.title} checked={addOns.has(i)} onToggle={() => toggle(setAddOns, i)} />
+              ))}
+            </CheckboxGroup>
+          </div>
         </div>
       </section>
 
-      <p className="mtp-hint" data-show={reference || undefined}>
-        {reference
-          ? "Under each name, in grey: the same rule worked out with canvas, to check the CSS against."
-          : "Drag the list’s edge or the ruler. Double-click the edge to reset."}
-      </p>
-
       <section className="mtp-section" aria-labelledby="mtp-markup">
-        <div className="mtp-section-head">
-          <h2 id="mtp-markup">Markup</h2>
+        <SectionHead id="mtp-markup" title="Markup">
           <CopyButton text={TECHNIQUE_MARKUP} label="Copy markup" />
-        </div>
+        </SectionHead>
         <Code>{TECHNIQUE_MARKUP}</Code>
         <p>
           The name goes in twice from the same variable: once as the text that copy, find and screen readers get, once
@@ -276,23 +306,21 @@ export function MiddleTruncateProof() {
       </section>
 
       <section className="mtp-section" aria-labelledby="mtp-css">
-        <div className="mtp-section-head">
-          <h2 id="mtp-css">CSS</h2>
+        <SectionHead id="mtp-css" title="CSS">
           <CopyButton text={CORE_CSS} label="Copy CSS" />
-        </div>
+        </SectionHead>
         <Code>{CORE_CSS}</Code>
         <p>{minifiedLength(CORE_CSS)} characters minified.</p>
       </section>
 
       <section className="mtp-section" aria-labelledby="mtp-add-ons">
-        <h2 id="mtp-add-ons">Add-ons</h2>
-        <p className="mtp-section-intro">Each covers one case the core leaves out. Add only what your list needs.</p>
+        <SectionHead id="mtp-add-ons" title="Add-ons" />
+        <p className="mtp-intro">Each covers one case the core leaves out. Add only what your list needs.</p>
         {ADD_ONS.map((a) => (
           <div key={a.id} className="mtp-add-on">
-            <div className="mtp-section-head">
-              <h3>{a.title}</h3>
+            <SectionHead title={a.title} level={3}>
               <CopyButton text={a.css} label={`Copy the ${a.title.toLowerCase()} add-on`} />
-            </div>
+            </SectionHead>
             <p>
               {a.why} <span className="mtp-size">+{minifiedLength(a.css)} characters.</span>
             </p>
@@ -300,6 +328,6 @@ export function MiddleTruncateProof() {
           </div>
         ))}
       </section>
-    </>
+    </MotionConfig>
   );
 }

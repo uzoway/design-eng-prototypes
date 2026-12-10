@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import { MiddleTruncateProof } from "./proof";
 import { CORE_CSS } from "./technique";
+import { ThemeToggle } from "./theme-toggle";
 import "./middle-truncate.css";
+
+// With its optical-size axis, so labels that get heavier keep their width.
+const inter = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-mtp", display: "swap" });
 
 const description =
   "Truncate long file names in the middle with CSS only: no JavaScript, the name stays one piece of text, and the ellipsis only appears when it doesn't fit.";
@@ -16,11 +21,14 @@ export const metadata: Metadata = {
 
 export default function MiddleTruncatePage() {
   return (
-    <main data-mtp-page>
+    <main data-mtp-page className={inter.variable}>
       {/* Exactly the CSS shown on the page, injected as written. */}
       <style dangerouslySetInnerHTML={{ __html: CORE_CSS }} />
       <header className="mtp-header">
-        <h1>Middle truncation, in CSS</h1>
+        <div className="mtp-title">
+          <h1>Middle truncation, in CSS</h1>
+          <ThemeToggle />
+        </div>
         <p>
           Long file names usually lose their end first, and the end is often what tells files apart:{" "}
           <code>final-v3.pdf</code> or <code>final-v4-notes.pdf</code>. This keeps the end and cuts the middle, with
