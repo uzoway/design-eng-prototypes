@@ -97,6 +97,33 @@
   text-wrap: pretty;
 }
 
+/* The repo link: quiet, under the intro, 24px tall so it's an easy tap. */
+.mtp-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  /* Room inside the keyboard ring; the negative margin keeps the icon in line with the text above. */
+  padding: 2px 6px;
+  margin-inline: -6px;
+  border-radius: 6px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 20px;
+  text-decoration: none;
+  transition: color 0.15s var(--ease-out);
+}
+
+.mtp-repo svg {
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mtp-repo:hover {
+    color: var(--foreground);
+  }
+}
+
 /* The toggle waits for the provider, so it never shows the wrong theme first. */
 .mtp-theme {
   opacity: 0;
