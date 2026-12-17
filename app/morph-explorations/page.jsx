@@ -277,8 +277,8 @@ function morphTransition(reducedMotion) {
   return { type: "spring", duration: 0.38, bounce: 0 };
 }
 
-function MorphIcon({ state, reducedMotion }) {
-  const transition = morphTransition(reducedMotion);
+function MorphIcon({ state, reducedMotion, transition: override }) {
+  const transition = reducedMotion ? { duration: 0 } : (override ?? morphTransition(false));
 
   return (
     <svg
@@ -421,18 +421,21 @@ function Sentiment({ reducedMotion }) {
 }
 
 // ?reel: five studies in a row, morphing on their own in a left-to-right wave, for recording.
-// Every study steps once per beat, each a little after the one to its left. Two-state studies come
-// back every 2 beats and Cursor every 3, so all five are back at rest every 6 beats (9.6s).
+// Slower than a click on purpose, so the lines can be watched travelling: each morph eases in and
+// out over 0.9s, each study starts 0.45s after the one to its left, and the row rests 1.5s between
+// waves. Cursor only goes Pointer ↔ Text here, so every study is back at rest after two waves (8.4s).
 // ?reel&hold waits for window.__startReel() so a recording can line the wave up with its marks.
 const REEL = ["Search", "Security", "Schedule", "Analytics", "Cursor"];
+const REEL_MORPH = { duration: 0.9, ease: [0.65, 0, 0.35, 1] };
 const REEL_LEAD = 600;
-const REEL_BEAT = 1600;
-const REEL_STAGGER = 100;
+const REEL_STAGGER = 450;
+const REEL_BEAT = REEL_STAGGER * (REEL.length - 1) + 900 + 1500;
 
 function Reel({ reducedMotion }) {
-  const studies = REEL.map((name) =>
-    [...CORE_STUDIES, ...CANDIDATE_STUDIES].find((study) => study.name === name),
-  );
+  const studies = REEL.map((name) => {
+    const study = [...CORE_STUDIES, ...CANDIDATE_STUDIES].find((item) => item.name === name);
+    return { ...study, states: study.states.slice(0, 2) };
+  });
   const [steps, setSteps] = useState(() => studies.map(() => 0));
 
   useEffect(() => {
@@ -464,6 +467,7 @@ function Reel({ reducedMotion }) {
           <MorphIcon
             state={study.states[steps[i] % study.states.length]}
             reducedMotion={reducedMotion}
+            transition={REEL_MORPH}
           />
         </li>
       ))}
@@ -703,8 +707,8 @@ export default function MorphExplorations() {
         }
 
         .reel-row {
-          --glyph: 92px;
-          --pitch: 156px;
+          --glyph: 124px;
+          --pitch: 180px;
           display: flex;
           gap: calc(var(--pitch) - var(--glyph));
           margin: 0;
