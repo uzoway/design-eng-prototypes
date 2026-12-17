@@ -277,8 +277,8 @@ function morphTransition(reducedMotion) {
   return { type: "spring", duration: 0.38, bounce: 0 };
 }
 
-function MorphIcon({ state, reducedMotion, transition: override }) {
-  const transition = reducedMotion ? { duration: 0 } : (override ?? morphTransition(false));
+function MorphIcon({ state, reducedMotion }) {
+  const transition = morphTransition(reducedMotion);
 
   return (
     <svg
@@ -421,15 +421,14 @@ function Sentiment({ reducedMotion }) {
 }
 
 // ?reel: five studies in a row, morphing on their own in a left-to-right wave, for recording.
-// Slower than a click on purpose, so the lines can be watched travelling: each morph eases in and
-// out over 0.9s, each study starts 0.45s after the one to its left, and the row rests 1.5s between
-// waves. Cursor only goes Pointer ↔ Text here, so every study is back at rest after two waves (8.4s).
+// Each morph is the same spring as a click; each study starts 0.3s after the one to its left, and
+// the row rests 1s between waves. Cursor only goes Pointer ↔ Text here, so every study is back at
+// rest after two waves (5.4s). The video replays the same take slower, so the page stays real speed.
 // ?reel&hold waits for window.__startReel() so a recording can line the wave up with its marks.
 const REEL = ["Search", "Security", "Schedule", "Analytics", "Cursor"];
-const REEL_MORPH = { duration: 0.9, ease: [0.65, 0, 0.35, 1] };
 const REEL_LEAD = 600;
-const REEL_STAGGER = 450;
-const REEL_BEAT = REEL_STAGGER * (REEL.length - 1) + 900 + 1500;
+const REEL_STAGGER = 300;
+const REEL_BEAT = REEL_STAGGER * (REEL.length - 1) + 500 + 1000;
 
 function Reel({ reducedMotion }) {
   const studies = REEL.map((name) => {
@@ -467,7 +466,6 @@ function Reel({ reducedMotion }) {
           <MorphIcon
             state={study.states[steps[i] % study.states.length]}
             reducedMotion={reducedMotion}
-            transition={REEL_MORPH}
           />
         </li>
       ))}
