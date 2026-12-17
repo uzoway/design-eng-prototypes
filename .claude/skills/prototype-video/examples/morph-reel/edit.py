@@ -3,18 +3,19 @@ LinkedIn and X (2026-12-17). Framed like Iconists' "Codex icon animations" (1894
 
     ~/.cache/prototype-video/venv/bin/python .claude/skills/prototype-video/examples/morph-reel/edit.py [--stills | --mp4]
 
-One cycle (9.6s) from the 'start' mark: every study is back at rest, so the loop has no jump.
-The GIF is 1280×806 (16:10, the widest X takes) at 33⅓ fps through gifski at quality 100.
+One cycle (8.4s) from the 'start' mark: every study is back at rest, so the loop has no jump.
+The GIF is 1280×806 (16:10, the widest X takes) at 33⅓ fps through gifski at quality 100; --mp4 makes
+the sharper 1920×1210 60fps video for X.
 """
 import os, sys, shutil, subprocess
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'engine'))
 from edit import Take, Segment, Renderer, render
 
-TAKE = os.environ.get('TAKE', 'briefs/refs/lab-masters/morph-reel/take1')
+TAKE = os.environ.get('TAKE', 'briefs/refs/lab-masters/morph-reel/take2')
 OUT = os.environ.get('OUT', 'briefs/refs/lab-masters/morph-reel/morph-reel')
 GW, GH = 1280, 806
 CS = 3
-CYCLE = 9.6
+CYCLE = 8.4
 t = Take(TAKE)
 m = t.marks
 T0 = m['start']
@@ -26,12 +27,27 @@ def at(T):
 
 if '--stills' in sys.argv:
     os.makedirs(OUT + '-stills', exist_ok=True)
-    for name, T in [('0-start', 0.0), ('1-wave', 0.75), ('2-rest', 1.5), ('3-wave', 2.35), ('4-end', CYCLE - 0.02)]:
+    for name, T in [('0-start', 0.0), ('1-morph', 1.05), ('2-wave', 2.2), ('3-rest', 4.0), ('4-end', CYCLE - 0.02)]:
         at(T).convert('RGB').save(f'{OUT}-stills/{name}.png')
     print('stills in', OUT + '-stills'); sys.exit()
 
 if '--mp4' in sys.argv:
-    render(t, f'{OUT}-{round(CYCLE)}s', [seg], aspect='16:9', platforms=('instagram',)); sys.exit()
+    # X plays video far sharper than a GIF: 1920×1210 (16:10), 60fps, H.264, tagged sRGB/BT.709.
+    VW, VH, FPS = 1920, 1210, 60
+    vr = Renderer(t, VW, VH)
+    mp4 = f'{OUT}-x-{VW}-{round(CYCLE)}s.mp4'
+    if os.path.exists(mp4) and '--overwrite' not in sys.argv:
+        print('! exists, may be delivered:', mp4); sys.exit(1)
+    frames = OUT + '-vframes'
+    shutil.rmtree(frames, ignore_errors=True); os.makedirs(frames)
+    n = int(round(CYCLE * FPS))
+    for k in range(n):
+        vr.frame(seg, k / FPS, seg.length).convert('RGB').save(f'{frames}/{k:04d}.png', compress_level=1)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', f'{frames}/%04d.png',
+                    '-c:v', 'libx264', '-preset', 'slow', '-crf', '12', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
+                    '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart', mp4], check=True)
+    shutil.rmtree(frames)
+    print('wrote', mp4, f'{os.path.getsize(mp4) / 1e6:.2f} MB'); sys.exit()
 
 gif = f'{OUT}-{GW}-{round(CYCLE)}s.gif'
 if os.path.exists(gif) and '--overwrite' not in sys.argv:
