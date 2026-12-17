@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const VIEWBOX = 14;
@@ -420,12 +420,71 @@ function Sentiment({ reducedMotion }) {
   );
 }
 
-export default function MorphExplorations() {
-  const reducedMotion = useReducedMotion();
+// ?reel: five studies in a row, morphing on their own in a left-to-right wave, for recording.
+// Every study steps once per beat, each a little after the one to its left. Two-state studies come
+// back every 2 beats and Cursor every 3, so all five are back at rest every 6 beats (9.6s).
+// ?reel&hold waits for window.__startReel() so a recording can line the wave up with its marks.
+const REEL = ["Search", "Security", "Schedule", "Analytics", "Cursor"];
+const REEL_LEAD = 600;
+const REEL_BEAT = 1600;
+const REEL_STAGGER = 100;
+
+function Reel({ reducedMotion }) {
+  const studies = REEL.map((name) =>
+    [...CORE_STUDIES, ...CANDIDATE_STUDIES].find((study) => study.name === name),
+  );
+  const [steps, setSteps] = useState(() => studies.map(() => 0));
+
+  useEffect(() => {
+    let frame = 0;
+    let start = 0;
+    const run = (now) => {
+      if (!start) start = now;
+      const elapsed = now - start;
+      setSteps((prev) => {
+        const next = prev.map((_, i) =>
+          Math.max(0, Math.floor((elapsed - REEL_LEAD - i * REEL_STAGGER) / REEL_BEAT) + 1),
+        );
+        return next.every((value, i) => value === prev[i]) ? prev : next;
+      });
+      frame = requestAnimationFrame(run);
+    };
+    const begin = () => {
+      frame = requestAnimationFrame(run);
+    };
+    if (new URLSearchParams(window.location.search).has("hold")) window.__startReel = begin;
+    else begin();
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
-    <main className="morph-page">
-      <section aria-labelledby="morph-title">
+    <ul className="reel-row" aria-label="Five icons morphing between their states">
+      {studies.map((study, i) => (
+        <li key={study.name}>
+          <MorphIcon
+            state={study.states[steps[i] % study.states.length]}
+            reducedMotion={reducedMotion}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const noSubscribe = () => () => {};
+
+export default function MorphExplorations() {
+  const reducedMotion = useReducedMotion();
+  const reel = useSyncExternalStore(
+    noSubscribe,
+    () => new URLSearchParams(window.location.search).has("reel"),
+    () => false,
+  );
+
+  return (
+    <main className={reel ? "morph-page is-reel" : "morph-page"}>
+      {reel ? <Reel reducedMotion={reducedMotion} /> : null}
+      <section aria-labelledby="morph-title" hidden={reel}>
         <h1 id="morph-title" className="sr-only">
           Morphing icon studies
         </h1>
@@ -637,6 +696,26 @@ export default function MorphExplorations() {
           grid-area: 1 / 1;
           display: block;
           will-change: opacity, filter, transform;
+        }
+
+        .morph-page.is-reel {
+          padding: 0;
+        }
+
+        .reel-row {
+          --glyph: 92px;
+          --pitch: 156px;
+          display: flex;
+          gap: calc(var(--pitch) - var(--glyph));
+          margin: 0;
+          padding: 0;
+          list-style: none;
+          color: #242422;
+        }
+
+        .reel-row .morph-glyph {
+          inline-size: var(--glyph);
+          block-size: var(--glyph);
         }
 
         .sr-only {
