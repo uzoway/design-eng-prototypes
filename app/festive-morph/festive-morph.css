@@ -10,8 +10,8 @@
   --hover: rgb(0 0 0 / 0.045);
   --focus: #5b8def;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --glyph: 64px;
-  --cell: 116px;
+  --glyph: 80px;
+  --cell: 140px;
 
   color-scheme: light;
   min-height: 100dvh;
@@ -94,7 +94,7 @@ body:has([data-fm-page]) {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 28px;
+  border-radius: 34px;
   color: inherit;
   background: transparent;
   cursor: pointer;
