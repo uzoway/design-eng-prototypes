@@ -220,3 +220,23 @@ body:has([data-fm-page]) {
     border: 1px solid ButtonText;
   }
 }
+
+/* ?reel: bare icons for recording, framed like the first reel. */
+[data-fm-page]:has(.fm-reel) {
+  padding: 0;
+  background: #ffffff;
+}
+
+[data-fm-page]:has(.fm-reel) .fm-head {
+  display: none;
+}
+
+.fm-reel {
+  --glyph: 124px;
+  display: flex;
+  gap: 76px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #242422;
+}
